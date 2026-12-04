@@ -1,9 +1,21 @@
 import std/[asyncdispatch, json, os, strutils, strformat]
-import types, bot, dashboard
+import types, bot, dashboard, stealth
 
 const DefaultAccountsExample = staticRead("accounts.example.json")
 
-proc main() =
+proc startBots(configs: seq[AccountConfig]): Future[seq[BotInstance]] {.async.} =
+  result = @[]
+  for i, cfg in configs:
+    if i > 0:
+      let delayMs = applyJitter(6000, 0.25)
+      echo fmt"🛡️  [Anti-Ban] Pausa orgânica de {delayMs}ms antes de conectar a próxima conta..."
+      await sleepAsync(delayMs)
+    echo fmt"Iniciando bot em runtime Nim nativo: {cfg.name} ({cfg.id})"
+    let b = newBotInstance(cfg)
+    asyncCheck b.run()
+    result.add(b)
+
+proc main() {.async.} =
   echo "================================================================================"
   echo "       ⚡ SIGMA PROJECT NATIVE NIM MULTI-BOT (ZERO-GC & ULTRA-PERFORMANCE) ⚡ "
   echo "================================================================================"
@@ -35,12 +47,7 @@ proc main() =
   if activeConfigs.len == 0:
     echo "⚠️ Nenhuma conta com 'enabled: true' encontrada em accounts.json."
 
-  var bots: seq[BotInstance] = @[]
-  for cfg in activeConfigs:
-    echo fmt"Iniciando bot em runtime Nim nativo: {cfg.name} ({cfg.id})"
-    let b = newBotInstance(cfg)
-    asyncCheck b.run()
-    bots.add(b)
+  let bots = await startBots(activeConfigs)
 
   var port = 3002
   let portEnv = getEnv("PORT", "3002")
@@ -53,7 +60,7 @@ proc main() =
   asyncCheck webServer.start()
 
   echo fmt"🌐 [Web Server] Sigma Nim API ativa em http://0.0.0.0:{port}"
-  runForever()
 
 when isMainModule:
-  main()
+  waitFor main()
+  runForever()

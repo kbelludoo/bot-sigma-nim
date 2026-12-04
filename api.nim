@@ -8,18 +8,27 @@ const
 type
   GameApiClient* = ref object
     accessToken*: string
+    userAgent*: string
 
-proc newGameApiClient*(initialToken: string = ""): GameApiClient =
+proc newGameApiClient*(initialToken: string = "", customUserAgent: string = ""): GameApiClient =
   new(result)
   result.accessToken = initialToken
+  result.userAgent = if customUserAgent.len > 0: customUserAgent else: UserAgentStr
 
 proc createHeaders(self: GameApiClient): HttpHeaders =
   result = newHttpHeaders([
     ("Content-Type", "application/json"),
     ("Accept", "application/json, text/plain, */*"),
+    ("Accept-Language", "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"),
     ("Origin", OriginUrl),
-    ("Referer", OriginUrl & "/"),
-    ("User-Agent", UserAgentStr)
+    ("Referer", OriginUrl & "/play"),
+    ("Sec-Ch-Ua", "\"Google Chrome\";v=\"131\", \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\""),
+    ("Sec-Ch-Ua-Mobile", "?0"),
+    ("Sec-Ch-Ua-Platform", "\"Windows\""),
+    ("Sec-Fetch-Dest", "empty"),
+    ("Sec-Fetch-Mode", "cors"),
+    ("Sec-Fetch-Site", "same-site"),
+    ("User-Agent", self.userAgent)
   ])
   if self.accessToken.len > 0:
     result.add("Authorization", "Bearer " & self.accessToken)

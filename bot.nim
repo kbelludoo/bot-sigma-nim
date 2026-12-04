@@ -1,4 +1,4 @@
-import std/[asyncdispatch, json, strformat, times]
+import std/[asyncdispatch, strformat, times]
 import types, api, socket, stealth
 
 type
@@ -12,7 +12,7 @@ type
 proc newBotInstance*(config: AccountConfig): BotInstance =
   new(result)
   result.config = config
-  result.api = newGameApiClient(config.credentials.token)
+  result.api = newGameApiClient(config.credentials.token, config.userAgent)
   result.socket = newSigmaSocketClient()
   result.status = BotAccountStatus(
     id: config.id,

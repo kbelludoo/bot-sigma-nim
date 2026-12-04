@@ -1,4 +1,4 @@
-import std/[json, options]
+import std/json
 
 type
   GameCredentials* = object
@@ -24,6 +24,7 @@ type
     name*: string
     enabled*: bool
     bindIp*: string
+    userAgent*: string
     credentials*: GameCredentials
     settings*: GameSettings
 
@@ -84,6 +85,7 @@ proc parseAccountConfig*(node: JsonNode): AccountConfig =
   result.name = node{"name"}.getStr(result.id)
   result.enabled = node{"enabled"}.getBool(true)
   result.bindIp = node{"bindIP"}.getStr(node{"bind_ip"}.getStr(""))
+  result.userAgent = node{"userAgent"}.getStr(node{"user_agent"}.getStr(""))
 
   # Credentials (nested or flat)
   let cred = node{"credentials"}
