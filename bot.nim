@@ -1,5 +1,6 @@
 import std/[asyncdispatch, strformat, times]
 import types, api, socket, stealth
+import mini_ia
 
 type
   BotInstance* = ref object
@@ -117,5 +118,6 @@ proc run*(self: BotInstance) {.async.} =
         self.logConsoleSummary()
 
     self.status.inGame = false
-    let reconnDelay = applyJitter(30000, 0.15)
+    # Mini IA deste programa ajusta a base da reconexao (sem dados: 30s).
+    let reconnDelay = applyJitter(novaMiniIaSigma().esperaReconexaoMs(MedidasSigma()), 0.15)
     await sleepAsync(reconnDelay)
