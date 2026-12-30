@@ -75,6 +75,14 @@ proc registrarResultado*(ia: var MiniIaSigma, m: MedidasSigma,
                   else: 0
   ia.gravarLog(m, funcionou)
 
+proc medidasDeCicloSigma*(falhasLogin, latenciaLoginMs, loginsOk,
+                          contasAtivas: float): MedidasSigma =
+  ## Medidas reais do loop de login/reconexao (bot.nim). Sinal do
+  ## ciclo: login+ticket+socket conectados apos a espera = bom;
+  ## login, ticket ou socket falhando = ruim.
+  MedidasSigma(falhasLogin: falhasLogin, latenciaLoginMs: latenciaLoginMs,
+               loginsOk: loginsOk, contasAtivas: contasAtivas)
+
 proc empacotarTernario*(pesos: openArray[int]): seq[byte] =
   ## Pesos -1/0/+1 empacotados 5 por byte (base 3, 1,6 bit/peso).
   var i = 0

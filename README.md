@@ -42,3 +42,5 @@ Este programa tem uma mini IA dentro dele (`mini_ia.nim`), especialista somente 
 `ts=<epoch> entradas=<csv> ajuste=<saida> resultado=bom|ruim pesos=<hex ternário>`.
 Ao abrir, a mini IA relê o log e retoma os pesos da última linha
 válida, sem perder o que coletou; apagar o arquivo zera o aprendizado.
+
+**Aprendizado no loop:** em `bot.nim` a instancia e persistente por conta e o sinal e real: login+ticket+socket conectados apos a espera = `bom`, falha de login, ticket ou socket = `ruim`, com medidas reais (falhas/logins ok recentes com decaimento, latencia do login, contas no processo); sem dados a espera segue 30s.
